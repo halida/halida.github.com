@@ -4,13 +4,66 @@
   <title><![CDATA[网络寻租]]></title>
   <link href="http://blog.linjunhalida.com/atom.xml" rel="self"/>
   <link href="http://blog.linjunhalida.com/"/>
-  <updated>2024-07-07T15:09:28+00:00</updated>
+  <updated>2026-12-22T04:00:00+00:00</updated>
   <id>http://blog.linjunhalida.com/</id>
   <author>
     <name><![CDATA[机械唯物主义]]></name>
   </author>
   <generator uri="https://astro.build/">Astro</generator>
 
+  <entry>
+    <title type="html"><![CDATA[用Google Cloud迎新赠金接入opencode]]></title>
+    <link href="http://blog.linjunhalida.com/blog/google-cloud-credit-opencode/"/>
+    <updated>2026-12-22T04:00:00+00:00</updated>
+    <id>http://blog.linjunhalida.com/blog/google-cloud-credit-opencode</id>
+    <content type="html"><![CDATA[<p>注：本文由AI生成，人工整理。</p>
+<p>Google Cloud送300美金啦，快来抢，可以用在Google的大模型上面。</p>
+<p>目标：通过Vertex AI把迎新赠金（90天有效）接入本地opencode，调Gemini写代码。</p>
+<p>核心：迎新赠金不能抵扣Google AI Studio的Gemini API Key，必须走Vertex AI，并且用本机OAuth凭据（ADC），不能用API Key。</p>
+<h2 id="准备工作">准备工作</h2>
+<ul>
+<li>结算：控制台确认项目关联的结算账号有迎新赠金，账号升级为付费账号后赠金依然有效，产生费用时优先抵扣。顺手设个预算提醒</li>
+<li>API：在Vertex AI里启用aiplatform.googleapis.com，记下项目ID</li>
+<li>授权：本机装了gcloud后执行</li>
+</ul>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">gcloud</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> auth</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> application-default</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> login</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">gcloud</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> auth</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> application-default</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> set-quota-project</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> YOUR_PROJECT_ID</span></span></code></pre>
+<p>终端提示Credentials saved to file就成功了，可以用<code>gcloud auth list</code>和<code>gcloud config list</code>复核。</p>
+<h2 id="配置opencode">配置opencode</h2>
+<p><code>~/.config/opencode/opencode.json</code>里加上google-vertex配置，不要写apiKey字段：</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="json"><code><span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">{</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">  "$schema"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#C789D6">https://opencode.ai/config.json</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">  "providers"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> {</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">    "google-vertex"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> {</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">      "settings"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> {</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">        "project"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#C789D6">YOUR_PROJECT_ID</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">        "location"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#C789D6">us-central1</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">      }</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    }</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">}</span></span></code></pre>
+<ul>
+<li>版本：opencode V2用<code>providers</code>，V1改成<code>provider</code></li>
+<li>地区：部分新模型在Vertex AI上要设成<code>global</code>，<code>us-central1</code>找不到模型就换</li>
+<li>冲突：报<code>Google Vertex Messages does not support API keys</code>，检查<code>env | grep -i -E "vertex|google"</code>有没有多余的API Key，之前用<code>/connect</code>绑过Vertex API Key的先移除</li>
+</ul>
+<p>重启opencode，<code>/models</code>里选<code>google-vertex</code>下的Gemini模型。</p>
+<p>模型按用途分工：</p>
+<ul>
+<li>Hydrogen：主力，最快最便宜，日常写代码，改小bug，跑常规agent任务</li>
+<li>Neon：均衡，复杂多文件重构，全栈开发，架构调整</li>
+<li>Carbon：旗舰深度思考，最稳最贵，疑难架构，安全审计，Neon搞不定的顽固bug</li>
+<li>Argon：已弃用，重定向到Carbon，直接忽略</li>
+</ul>
+<p>输出单价包含thinking tokens，平时用Hydrogen，复杂任务再切Neon或者Carbon，赠金更耐用。</p>
+<h2 id="验证和避坑">验证和避坑</h2>
+<ul>
+<li>验证：发几条测试指令，等几小时到一天，到Billing的Reports里看费用在Vertex AI服务下，并且被Credits自动抵扣，实付为0</li>
+<li>Claude：Vertex AI也有Claude，但受地区政策约束，还要在Model Garden额外申请，不考虑，直接用Gemini</li>
+<li>到期：赠金90天有效，付费账号用完或者到期不会自动停机，继续调就扣绑定的支付方式，预算提醒要提前设好</li>
+<li>到期后：用Google AI Pro每月送的开发者赠金，在opencode里<code>/connect</code>选Google的Gemini API Key切过去</li>
+</ul>]]></content>
+  </entry>
   <entry>
     <title type="html"><![CDATA[收音机没啥用了]]></title>
     <link href="http://blog.linjunhalida.com/blog/radio-useless/"/>
@@ -581,54 +634,5 @@ ssh协议是安全的，不用担心暴露出去。</p>
 <li>termius + tmux + emacs下中文输入法很不方便，显示错位。</li>
 <li>必须要有台面，不能坐下就可以做事。</li>
 </ul>]]></content>
-  </entry>
-  <entry>
-    <title type="html"><![CDATA[更合理的文件备份方法]]></title>
-    <link href="http://blog.linjunhalida.com/blog/borgbackup/"/>
-    <updated>2021-03-27T05:30:20+00:00</updated>
-    <id>http://blog.linjunhalida.com/blog/borgbackup</id>
-    <content type="html"><![CDATA[<p>重要资料需要通过备份保证不丢失，这里整理一下我研究的备份策略。</p>
-<p>首先资料应该远程备份，不能和当前的存储介质在一个区域，不然出事了就一起完蛋了。</p>
-<p>资料备份应该自动和定期，手动太繁琐，很容易坚持不下去。不定期备份起不到备份的效果。</p>
-<p>资料应该可以增量备份，不然空间占用太多。</p>
-<p>增量备份需要和备份比较计算，所以远端机器必须参与计算。
-现在大家常用的工具是rsync，但是并不能很好地做到增量计算。</p>
-<p>我推荐用<a href="https://borgbackup.readthedocs.io/">borgbackup</a>，
-服务器安装borgbackup之后，并不需要跑服务，执行备份的时候，会通过ssh执行服务器端的可执行文件来跑服务器的工作，架构比较简单。
-其它还有一些工具都比较重量级需要跑服务，就不推荐了。</p>
-<p>安装：<code>sudo apt install borgbackup</code></p>
-<p>本地机器可以通过命令行工具查看备份，比较备份结果，把某个历史镜像加载到本地，具体可以看<a href="https://borgbackup.readthedocs.io/en/stable/quickstart.html">教程</a>，
-或者快速例子：</p>
-<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">mkdir</span><span style="--shiki-light:#2B5581;--shiki-dark:#82AAFF"> -p</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> ~/data/workspace/borg</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#C5E478;--shiki-dark-font-style:italic">cd</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> ~/data/workspace/borg</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> init</span><span style="--shiki-light:#2B5581;--shiki-dark:#82AAFF"> -e</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> none</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> create</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::1</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> data</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> create</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::2</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> data</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> list</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup</span></span>
-<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># 1                                    Wed, 2020-10-28 13:55:56 [xxx]</span></span>
-<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># 2                                    Wed, 2020-10-28 13:56:13 [xxx]</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># 换名称</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> create</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">`</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">date</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> +%FT%T</span><span style="--shiki-light:#22863A;--shiki-dark:#ECC48D">`</span><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic"> data</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># list files</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> list</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::2</span></span>
-<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># recover</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> extract</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::1</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> extract</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::1</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> data/a.txt</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> delete</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::1</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> diff</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> backup::1</span><span style="--shiki-light:#1976D2;--shiki-dark:#F78C6C"> 2</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#C2C3C5;--shiki-light-font-style:inherit;--shiki-dark:#637777;--shiki-dark-font-style:italic"># 加载备份到本地，可以拷贝需要恢复的文件出来</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> mount</span></span>
-<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">borg</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> umount</span></span></code></pre>
-<p>如果需要定期备份到远端，
-本地机器加上一个cronjob定期跑备份即可：</p>
-<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="plaintext"><code><span class="line"><span>crontab -e</span></span>
-<span class="line"><span>1 14 * * * ~/scripts/backup_laptop.sh</span></span></code></pre>
-<p>脚本内容在<a href="https://gist.github.com/halida/e2de6c3704c7febf139d5ff39d1756fb">这里</a>。</p>]]></content>
   </entry>
 </feed>

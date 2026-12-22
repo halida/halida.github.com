@@ -5,13 +5,66 @@
   <link href="http://blog.linjunhalida.com/blog/categories/ji-zhu/atom.xml" rel="self"/>
   <link href="http://blog.linjunhalida.com/"/>
   <link href="http://blog.linjunhalida.com/blog/categories/ji-zhu/" rel="alternate"/>
-  <updated>2012-10-27T15:57:00+00:00</updated>
+  <updated>2026-12-22T04:00:00+00:00</updated>
   <id>http://blog.linjunhalida.com/</id>
   <author>
     <name><![CDATA[机械唯物主义]]></name>
   </author>
   <generator uri="https://astro.build/">Astro</generator>
 
+  <entry>
+    <title type="html"><![CDATA[用Google Cloud迎新赠金接入opencode]]></title>
+    <link href="http://blog.linjunhalida.com/blog/google-cloud-credit-opencode/"/>
+    <updated>2026-12-22T04:00:00+00:00</updated>
+    <id>http://blog.linjunhalida.com/blog/google-cloud-credit-opencode</id>
+    <content type="html"><![CDATA[<p>注：本文由AI生成，人工整理。</p>
+<p>Google Cloud送300美金啦，快来抢，可以用在Google的大模型上面。</p>
+<p>目标：通过Vertex AI把迎新赠金（90天有效）接入本地opencode，调Gemini写代码。</p>
+<p>核心：迎新赠金不能抵扣Google AI Studio的Gemini API Key，必须走Vertex AI，并且用本机OAuth凭据（ADC），不能用API Key。</p>
+<h2 id="准备工作">准备工作</h2>
+<ul>
+<li>结算：控制台确认项目关联的结算账号有迎新赠金，账号升级为付费账号后赠金依然有效，产生费用时优先抵扣。顺手设个预算提醒</li>
+<li>API：在Vertex AI里启用aiplatform.googleapis.com，记下项目ID</li>
+<li>授权：本机装了gcloud后执行</li>
+</ul>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">gcloud</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> auth</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> application-default</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> login</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-light-font-style:inherit;--shiki-dark:#82AAFF;--shiki-dark-font-style:italic">gcloud</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> auth</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> application-default</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> set-quota-project</span><span style="--shiki-light:#2B5581;--shiki-dark:#ECC48D"> YOUR_PROJECT_ID</span></span></code></pre>
+<p>终端提示Credentials saved to file就成功了，可以用<code>gcloud auth list</code>和<code>gcloud config list</code>复核。</p>
+<h2 id="配置opencode">配置opencode</h2>
+<p><code>~/.config/opencode/opencode.json</code>里加上google-vertex配置，不要写apiKey字段：</p>
+<pre class="astro-code astro-code-themes min-light night-owl" style="--shiki-light:#24292eff;--shiki-dark:#d6deeb;--shiki-light-bg:#ffffff;--shiki-dark-bg:#011627; overflow-x: auto;--file-name-offset: -0.75rem;" tabindex="0" data-language="json"><code><span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">{</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">  "$schema"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#C789D6">https://opencode.ai/config.json</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">  "providers"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> {</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">    "google-vertex"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> {</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">      "settings"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB"> {</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">        "project"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#C789D6">YOUR_PROJECT_ID</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">,</span></span>
+<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7FDBCA">        "location"</span><span style="--shiki-light:#212121;--shiki-dark:#D6DEEB">:</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#C789D6">us-central1</span><span style="--shiki-light:#22863A;--shiki-dark:#D9F5DD">"</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">      }</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">    }</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#D6DEEB">}</span></span></code></pre>
+<ul>
+<li>版本：opencode V2用<code>providers</code>，V1改成<code>provider</code></li>
+<li>地区：部分新模型在Vertex AI上要设成<code>global</code>，<code>us-central1</code>找不到模型就换</li>
+<li>冲突：报<code>Google Vertex Messages does not support API keys</code>，检查<code>env | grep -i -E "vertex|google"</code>有没有多余的API Key，之前用<code>/connect</code>绑过Vertex API Key的先移除</li>
+</ul>
+<p>重启opencode，<code>/models</code>里选<code>google-vertex</code>下的Gemini模型。</p>
+<p>模型按用途分工：</p>
+<ul>
+<li>Hydrogen：主力，最快最便宜，日常写代码，改小bug，跑常规agent任务</li>
+<li>Neon：均衡，复杂多文件重构，全栈开发，架构调整</li>
+<li>Carbon：旗舰深度思考，最稳最贵，疑难架构，安全审计，Neon搞不定的顽固bug</li>
+<li>Argon：已弃用，重定向到Carbon，直接忽略</li>
+</ul>
+<p>输出单价包含thinking tokens，平时用Hydrogen，复杂任务再切Neon或者Carbon，赠金更耐用。</p>
+<h2 id="验证和避坑">验证和避坑</h2>
+<ul>
+<li>验证：发几条测试指令，等几小时到一天，到Billing的Reports里看费用在Vertex AI服务下，并且被Credits自动抵扣，实付为0</li>
+<li>Claude：Vertex AI也有Claude，但受地区政策约束，还要在Model Garden额外申请，不考虑，直接用Gemini</li>
+<li>到期：赠金90天有效，付费账号用完或者到期不会自动停机，继续调就扣绑定的支付方式，预算提醒要提前设好</li>
+<li>到期后：用Google AI Pro每月送的开发者赠金，在opencode里<code>/connect</code>选Google的Gemini API Key切过去</li>
+</ul>]]></content>
+  </entry>
   <entry>
     <title type="html"><![CDATA[postfix架构初探]]></title>
     <link href="http://blog.linjunhalida.com/blog/postfix/"/>
